@@ -498,7 +498,7 @@ if($('#profile').style.display=='block')profile();else if($('#case').style.displ
 (()=>{const G=window.GIFTS;if(!G)return;const live=new Map();
 function paint(){
 for(const[el,a]of live)if(!el.isConnected||!el.contains(a.wrapper)){a.destroy();live.delete(el)}
-const icons=document.querySelectorAll('.it i'),few=icons.length<=20; // на крутящихся барабанах только картинки, чтобы не тормозило
+const icons=document.querySelectorAll('.it i,.gi'),few=icons.length<=20; // на крутящихся барабанах только картинки, чтобы не тормозило
 icons.forEach(el=>{const e=el.dataset.gift||el.textContent,g=G[e];if(!g)return;
 const mode=few&&g.anim&&window.lottie?'anim':g.img?'img':'';if(!mode||el.dataset.mode==mode)return;
 if(live.has(el)){live.get(el).destroy();live.delete(el)}
@@ -507,5 +507,84 @@ const box=document.createElement(mode=='img'?'img':'span');box.style.cssText='di
 if(mode=='img'){box.src=g.img;box.alt=e}
 else live.set(el,lottie.loadAnimation({container:box,renderer:'svg',loop:true,autoplay:!matchMedia('(prefers-reduced-motion:reduce)').matches,animationData:structuredClone(g.anim)}))})}
 let wait=false;new MutationObserver(()=>{if(!wait){wait=true;requestAnimationFrame(()=>{wait=false;paint()})}}).observe(document.body,{childList:true,subtree:true});paint()})();
+</script>
+<style>
+#bonus{position:relative}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 14px;text-align:center;background:linear-gradient(160deg,#123a6b,#1d1b4b 55%,#4a1f4f);border:1px solid #ffffff22}
+.hero h2{margin:6px 0 2px}.hero .sub{color:#c8d6ff}
+.hero>*{position:relative}
+.snow{position:absolute!important;inset:-200px 0 0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#fffc,transparent),radial-gradient(2.5px 2.5px at 150px 70px,#fffa,transparent);background-size:180px 200px;animation:snow 9s linear infinite;opacity:.6}
+@keyframes snow{to{transform:translateY(200px)}}
+.nftbox{width:130px;height:130px;margin:auto;border-radius:22px;overflow:hidden;display:grid;place-items:center;font-size:64px}
+.nftbox>*{width:100%;height:100%;object-fit:cover}
+.clock{font:800 34px/1.2 ui-monospace,Consolas,monospace;color:#ffd97a;text-shadow:0 0 18px #ffc94288;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:8px;background:#0006;margin:12px 6px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4f7b,#ffc942)}
+.adv{margin-top:14px}
+.adv button{aspect-ratio:3/4;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(180deg,#222b42,#151a28);border:1px solid #ffffff14}
+.adv button b{font-size:12px}.adv .gi,.adv .ic{display:block;font-style:normal;font-size:26px;line-height:1.2}
+.adv .past{opacity:.4}
+.adv .today{background:linear-gradient(180deg,#e2405f,#8d1f45);color:#fff;box-shadow:0 0 18px #ff4f7baa;border-color:#ffc966;animation:glow 1.6s ease-in-out infinite}
+.adv .got{background:linear-gradient(180deg,#17503f,#122a26);color:#fff;box-shadow:inset 0 0 0 2px #3ddc97;opacity:1;animation:none}
+.adv .last:not(.got):not(.today){background:linear-gradient(180deg,#5a4313,#2a210f);color:#ffd97a}
+@keyframes glow{50%{transform:scale(1.05)}}
+#corner{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2;display:none;width:78px;padding:5px;border-radius:18px;background:#1d2340ee;border:1px solid #ffc96655;box-shadow:0 6px 20px #0008;color:#ffd97a;font:700 11px ui-monospace,Consolas,monospace;text-align:center}
+#corner .nftbox{width:66px;height:66px;font-size:36px;border-radius:13px}#corner span{display:block;margin-top:3px}
+@media(prefers-reduced-motion:reduce){.snow,.adv .today{animation:none}}
+</style>
+<button id="corner" type="button" aria-label="Адвент: до следующего подарка"></button>
+<script>
+(()=>{
+function nft(){const box=document.createElement('div');box.className='nftbox';const N=window.NFT||{};
+if(N.anim&&window.lottie)lottie.loadAnimation({container:box,renderer:'svg',loop:true,autoplay:!matchMedia('(prefers-reduced-motion:reduce)').matches,animationData:structuredClone(N.anim)});
+else{const img=new Image();img.alt='Ginger Cookie #44406';img.onerror=()=>box.textContent='🍪';img.src=N.img||'https://nft.fragment.com/gift/gingercookie-44406.large.jpg';box.append(img)}
+return box}
+// убираем битые записи из старого сохранения и один раз переносим уже открытые подарки в инвентарь
+const ok=i=>Number.isInteger(i)&&!!P[i];
+save.inv=(Array.isArray(save.inv)?save.inv:[]).filter(ok);
+save.days=Object.fromEntries(Object.entries(save.days||{}).filter(e=>ok(e[1])));
+if(!save.advInv){save.inv=[...Object.values(save.days),...save.inv];save.advInv=1}
+store();
+// дни адвента: 22–31 декабря
+function state(){const now=new Date(),y=now.getFullYear(),day=now.getMonth()==11?now.getDate()-21:0;
+const opened=day>0&&save.days[y+'-'+(day+21)]!=null;
+const target=day<1?new Date(y,11,22):day<10?new Date(y,11,now.getDate()+1):null;
+let left='';if(target){const s=Math.max(0,Math.floor((target-now)/1000)),d=Math.floor(s/86400),p=n=>String(n).padStart(2,'0');
+left=(d?d+'д ':'')+p(Math.floor(s/3600)%24)+':'+p(Math.floor(s/60)%60)+(d?'':':'+p(s%60))}
+return{y,day,opened,left}}
+advent=function(){const{y,day,opened}=state(),done=Object.keys(save.days).filter(k=>k.startsWith(y+'-')&&+k.split('-')[1]>21).length;
+$('#bonus').innerHTML=`<div class="hero"><div class="snow"></div><div id="heronft"></div><h2>🎄 Новогодний адвент</h2><p class="sub">${day>0?'День '+day+' из 10':'Начнётся 22 декабря'}</p><p class="sub" id="cap" style="margin:0"></p><div class="clock" id="clock"></div><div class="bar"><i style="width:${done*10}%"></i></div><p class="sub" style="margin:6px 0 0">Открыто ${done} из 10</p></div>
+<div class="adv">${Array.from({length:10},(_,i)=>{const d=i+1,g=save.days[y+'-'+(d+21)];
+const icon=g!=null?`<span class="gi">${P[g][0]}</span>`:`<span class="ic">${d==day||d==10?'🎁':d<day?'❄️':'🔒'}</span>`;
+return `<button data-d="${d}" class="${g!=null?'got':d==day?'today':d<day?'past':''}${d==10?' last':''}">${icon}<b>${d+21} дек</b></button>`}).join('')}</div>
+<p class="sub" style="margin-top:12px;text-align:center">Демо: призы не начисляются</p><div class="tiles"></div>`;
+$('#heronft').append(nft());tiles();tick();
+all('.adv button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d,k=y+'-'+(d+21);
+if(save.days[k]!=null)return toast('Уже открыто: '+P[save.days[k]][1]);
+if(d!=state().day)return toast(d<day?'Этот день уже прошёл':'Откроется '+(d+21)+' декабря');
+const p=pick(),g=P.indexOf(p);save.days[k]=g;save.inv=[g,...save.inv];store();buzz('notificationOccurred','success');advent();toast('Твой подарок: '+p[0]+' '+p[1]+'. Он в инвентаре')})};
+const corner=$('#corner'),label=document.createElement('span');corner.append(nft(),label);corner.onclick=()=>all('nav button')[2].click();
+let shownDay=state().day;
+function tick(){const s=state(),ready=s.day>0&&s.day<=10&&!s.opened;
+label.textContent=ready?'Открой!':s.left||'Финал';
+corner.style.display=s.day<=10&&['#home','#games'].some(x=>$(x).offsetParent)?'block':'none';
+const c=$('#clock');if(c){c.textContent=s.left;$('#cap').textContent=ready?'🎁 Сегодняшний подарок ждёт!'+(s.left?' Следующий через':''):s.day>10?'Адвент завершён':s.day==10?'Это был последний подарок':'До нового подарка'}
+if(s.day!=shownDay){shownDay=s.day;if(tab==2&&$('#bonus').offsetParent)advent()}}
+setInterval(tick,1000);tick()})();
+</script>
+<script>
+(()=>{
+const q=new URLSearchParams(location.search),u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+let refs=q.get('refs'),bot=q.get('bot')||'loveups_bot';
+try{if(refs===null)refs=localStorage.getItem('loveup_refs');else localStorage.setItem('loveup_refs',refs)}catch(e){}
+const openTg=link=>tg&&tg.openTelegramLink&&tg.initData?tg.openTelegramLink(link):window.open(link,'_blank');
+const[ref,sub]=all('.ban');ref.removeAttribute('data-t');sub.removeAttribute('data-t');
+sub.onclick=()=>openTg('https://t.me/LoveUp_Gifts');
+ref.onclick=()=>{const el=$('#sm'),link=u?`https://t.me/${bot}?start=ref_${u.id}`:'';
+el.style.display='flex';
+el.innerHTML=`<div style="width:100%;max-width:340px;text-align:center;background:#171c26;border-radius:22px;padding:20px"><h2 style="margin:0 0 8px">👥 Рефералы</h2><p class="sub">Приглашено друзей: <b style="color:#ffc966">${parseInt(refs)||0}</b></p>${link?`<p class="sub" id="rl" style="word-break:break-all;user-select:all"></p><button class="main" id="rs">Пригласить друга</button><button class="main" id="rc" style="background:#272f40">Скопировать ссылку</button>`:'<p class="sub">Открой игру через бота, чтобы получить свою ссылку</p>'}<p class="sub">Кэшбэк 10% начнёт начисляться после подключения платежей</p><button class="main" id="cl" style="background:#272f40">Закрыть</button></div>`;
+const close=()=>el.style.display='none';$('#cl').onclick=close;el.onclick=e=>{if(e.target==el)close()};
+if(!link)return;$('#rl').textContent=link;
+$('#rs').onclick=()=>openTg('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Заходи играть в LoveUP 🎁'));
+$('#rc').onclick=()=>navigator.clipboard.writeText(link).then(()=>toast('Ссылка скопирована'),()=>toast('Выдели ссылку и скопируй'))}})();
 </script>
 </body></html>
