@@ -1,0 +1,1 @@
+window.CFG={"wallet": "UQCZkLTuPcuePnEYmiv2-liAshhdY9tWh70jXcxNbZTkwpgP", "bot": "loveups_bot"};
