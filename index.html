@@ -238,7 +238,7 @@ P.slice(0,7).forEach((p,i)=>p[2]=[.5,.3,1,1,1,2,2][i]);
 P.push(['🧦','Fresh Socks #12725',3,0,'#ffc942','freshsocks-12725']); // №12
 P.forEach(p=>p[1]=p[1].replace(/ #\d+$/,''));
 P.push(['💗','Cookie Heart',4,0,'#ffc942','cookieheart-42191'],   // №13
-['🎒','Mood Pack',4,0,'#ffc942','moodpack-41668'],               // №14
+['💗','Cookie Heart',4,0,'#ffc942','cookieheart-42191'],   // №14 (запасная ячейка)
 ['🗽','Liberty Figure',6,0,'#ffc942','libertyfigure-34014'],     // №15
 ['🔥','Chill Flame',3,0,'#ffc942','chillflame-384413'],          // №16
 ['🎇','Party Sparkler',3,0,'#ffc942','partysparkler-150869'],    // №17
@@ -250,14 +250,14 @@ P.push(['🗽','Liberty Figure Gold',18,0,'#ff4f7b','libertyfigure-243667'], // 
 ['🥚','Easter Egg Rare',8,0,'#ff4f7b','easteregg-20149'],                 // №24
 ['🥚','Easter Egg Mythic',11,0,'#ffc942','easteregg-95303']);             // №25
 P.push(['👜','Loot Bag',220,0,'#ffc942','lootbag-10265']); // №26
-const NFT_IDS=[7,8,9,12,13,14,15,16,17];
+const NFT_IDS=[7,8,9,12,13,15,16,17];
 const with_=(i,ch)=>{const a=[...P[i]];a[3]=ch;a.id=i;return a};
 const SNOW=[with_(1,40),with_(0,30),with_(2,18),with_(6,8),with_(12,3.5),with_(13,.5)];
 const FREE=[with_(18,35),with_(19,30),with_(20,20),with_(1,8),with_(0,5),with_(2,1.2),with_(3,.4),with_(4,.2),with_(5,.1),with_(16,.1)];
 const NY=[with_(0,35),with_(4,27),with_(6,20),with_(7,10),with_(8,6),with_(9,2)];
 [20,18,20,17,12,9,4].forEach((c,i)=>OLD[i][3]=c);
 const EGG=[with_(0,30),with_(4,22),with_(3,17.5),with_(2,14),with_(5,10),with_(23,4),with_(24,2),with_(25,.5)];
-const REDO=[with_(7,12),with_(16,12),with_(17,12),with_(13,10),with_(14,10),with_(8,10),with_(15,8),with_(9,18),with_(21,5.5),with_(22,2),with_(26,.5)];
+const REDO=[with_(7,12.5),with_(16,12),with_(17,12),with_(13,20),with_(8,10),with_(15,8),with_(9,18),with_(21,5.5),with_(22,2)];
 const pool=()=>C[cur][4]=='egg'?EGG:C[cur][4]=='redo'?REDO:C[cur][4]=='free'?FREE:C[cur][4]=='ny'?NY:C[cur][4]=='snow'?SNOW:OLD;
 const pid=p=>p.id??P.indexOf(p);
 const drops=()=>$('#drops').innerHTML=pool().map(p=>item(p).replace('</div>',`<b>${p[3]}%</b></div>`)).join('');
@@ -333,7 +333,7 @@ function stake(sel){const v=r2(bet(sel));if(!v)return 0;if(v<.1-1e-9){toast(star
 const baseBet=b=>$('#bet').value=stars?Math.round(b*RATE):b;
 // обычная ставка - сам гифт; своя ставка - его цена в том же множителе на баланс
 // чем дороже выигрыш, тем дороже гифт; если подходящего нет - монеты
-const BY_PRICE=[1,0,2,3,4,6,5,7,16,17,12,13,14,8,23,15,24,25,9,21,22,26];
+const BY_PRICE=[1,0,2,3,4,6,5,7,16,17,12,13,8,23,15,24,25,9,21,22];
 function prizeFor(w){let best=null;for(const i of BY_PRICE)if(P[i][2]<=w+1e-9&&(best==null||P[i][2]>P[best][2]))best=i;return best!=null&&P[best][2]>=w*.6?best:null}
 function label(w){w=r2(w);const i=prizeFor(w);if(i==null)return money(w);const rest=r2(w-P[i][2]);return P[i][0]+' '+P[i][1]+(rest?' + '+money(rest):'')}
 function payout(w){w=r2(w);const i=prizeFor(w);if(i==null)add(w);else{save.inv.unshift(i);save.bal=r2(save.bal+r2(w-P[i][2]));store()}
@@ -432,7 +432,8 @@ function crash(){const $b=$('#bet'),cv=$('#cv'),c=cv.getContext('2d'),btn=$('#pl
 cv.width=800;cv.height=600;
 const wrap=document.createElement('div'),rk=document.createElement('div');wrap.style.cssText='position:relative;overflow:hidden';rk.style.cssText='position:absolute;width:24%;aspect-ratio:1;pointer-events:none;display:none';
 cv.before(wrap);wrap.append(cv,rk);let spinOn=false;
-window.stillImg&&stillImg('stellarrocket-22617').then(u=>{if(!u||!cv.isConnected)return;const i=new Image();i.src=u;i.style.width='100%';rk.append(i);spinOn=true});$b.value=stars?100:1;
+window.loadNft&&loadNft('stellarrocket-22617').then(d=>{if(!d||!window.lottie||!cv.isConnected)return;const box=document.createElement('div');box.style.cssText='width:100%;height:100%';rk.append(box);
+lottie.loadAnimation({container:box,renderer:'svg',loop:true,autoplay:true,animationData:onlyGift(d)});spinOn=true});$b.value=stars?100:1;
 let state='wait',t0=performance.now(),stop=1,m=1,v=0,taken=0,bots=[],parts=[],count=0,shown='';
 const stars_=Array.from({length:60},()=>[Math.random()*800,Math.random()*600,Math.random()*2+1]);
 const hist=()=>$('#hist').innerHTML=crashPast.map(x=>`<span class="${x<2?'lo':x<5?'mid':'hi'}">${x.toFixed(2)}x</span>`).join('');hist();
@@ -475,7 +476,7 @@ else{hold('crash');res.textContent=old.auto>1&&old.auto<=old.stop?'Пока те
 requestAnimationFrame(frame)}
 G[1][1]='<div id="upg"></div>';
 // шанс = 90% × (что ставишь / что хочешь получить), но не выше 75%
-function upgrade(){const el=$('#upg'),GOALS=[1,0,2,3,4,5,6,7,8,12,9,16,17,13,14,15,23,24,25,21,22,26];let mode='gift',src=null,goal=null,amt=1,busy=false,msg='',state_='';
+function upgrade(){const el=$('#upg'),GOALS=[1,0,2,3,4,5,6,7,8,12,9,16,17,13,15,23,24,25,21,22,26];let mode='gift',src=null,goal=null,amt=1,busy=false,msg='',state_='';
 const value=()=>mode=='gift'?(src==null?0:P[save.inv[src]][2]):amt;
 const chance=()=>goal==null||!value()?0:Math.min(75,90*value()/P[goal][2]);
 const draw=()=>{const v=value(),c=chance();if(goal!=null&&P[goal][2]<=v)goal=null;
@@ -757,7 +758,10 @@ const keep=gift.length?gift:layers.filter(l=>!['Background','Pattern','Color Ico
 const byId=new Map((a.assets||[]).map(x=>[x.id,x])),used=new Set();
 const walk=list=>list.forEach(l=>{if(l.refId&&!used.has(l.refId)){used.add(l.refId);walk((byId.get(l.refId)||{}).layers||[])}});
 walk(keep);
-return structuredClone({...a,layers:keep,assets:(a.assets||[]).filter(x=>used.has(x.id))})}
+const out=structuredClone({...a,layers:keep,assets:(a.assets||[]).filter(x=>used.has(x.id))});
+// пунктирные обводки без имени роняют lottie (так было у Resistance Dog): даём им имена
+const named=o=>{if(!o||typeof o!='object')return;if(o.ty=='st'&&Array.isArray(o.d))o.d.forEach((x,i)=>x.nm=x.nm||'dash'+i);Object.values(o).forEach(named)};
+named(out);return out}
 let remote;
 const nftData=()=>window.NFT&&NFT.anim?Promise.resolve(NFT.anim):remote||(remote=fetch('https://nft.fragment.com/gift/gingercookie-44406.lottie.json').then(r=>r.ok?r.json():null).catch(()=>null));
 function nft(){const box=document.createElement('div');box.className='nftbox';
@@ -765,7 +769,7 @@ nftData().then(a=>{if(!a||!window.lottie)return box.textContent='🍪';
 lottie.loadAnimation({container:box,renderer:'svg',loop:true,autoplay:!matchMedia('(prefers-reduced-motion:reduce)').matches,animationData:onlyGift(a)})});
 return box}
 const cache={},anims=new Map();
-const load=n=>cache[n]||(cache[n]=window.NFTS&&NFTS[n]?Promise.resolve(NFTS[n]):fetch(`https://nft.fragment.com/gift/${n}.lottie.json`).then(r=>r.ok?r.json():null).catch(()=>null));
+const load=n=>cache[n]||(cache[n]=window.NFTS&&window.NFTS[n]?Promise.resolve(window.NFTS[n]):fetch(`https://nft.fragment.com/gift/${n}.lottie.json`).then(r=>r.ok?r.json():null).catch(()=>null));
 function paintNft(){for(const[el,a]of anims)if(!el.isConnected){a.destroy();anims.delete(el)}
 all('.nf:not([data-on])').forEach(el=>{el.dataset.on=1;const slug=el.dataset.nft;
 if(!el.closest('#prizes,.live'))return window.stillImg&&stillImg(slug).then(url=>{if(!url||!el.isConnected)return;el.textContent='';const i=new Image();i.src=url;i.alt='';el.append(i)});
@@ -774,8 +778,8 @@ anims.set(el,lottie.loadAnimation({container:box,renderer:'svg',loop:true,autopl
 new MutationObserver(()=>requestAnimationFrame(paintNft)).observe(document.body,{childList:true,subtree:true});
 // убираем битые записи из старого сохранения и один раз переносим уже открытые подарки в инвентарь
 const ok=i=>Number.isInteger(i)&&!!P[i];
-save.inv=(Array.isArray(save.inv)?save.inv:[]).filter(ok);
-save.days=Object.fromEntries(Object.entries(save.days||{}).filter(e=>ok(e[1])));
+save.inv=(Array.isArray(save.inv)?save.inv:[]).map(i=>i===14?13:i).filter(ok);
+save.days=Object.fromEntries(Object.entries(save.days||{}).map(([k,v])=>[k,v===14?13:v]).filter(e=>ok(e[1])));
 if(!save.advInv){save.inv=[...Object.values(save.days),...save.inv];save.advInv=1}
 if(!save.v3){save.inv=Object.values(save.days).filter(i=>i<10);save.v3=1}
 if(!save.v4){save.days={};save.v4=1}
@@ -900,7 +904,7 @@ if(save.tasks[id])return;if(have()<need)return jump_();save.tasks[id]=1;give(g);
 
 // ---------- крафт ----------
 const CR_POWER=70,CR_MAX=85; // шанс = 70% × (цена вложенного / цена цели), не больше 85%
-const CR_GOALS=[0,2,3,4,5,6,7,12,8,9,16,17,13,14,15,23,24,25,21,22,26];
+const CR_GOALS=[0,2,3,4,5,6,7,12,8,9,16,17,13,15,23,24,25,21,22];
 const ANVIL='<svg class="anvil" viewBox="0 0 48 36" fill="#fff"><path d="M14 6h32v6c-7 0-10 4-11 8h-13c0-5-6-8-20-9V8h12zM22 22h13l1 6h5v6H16v-6h5z"/></svg>';
 const arc=(p)=>`<svg class="ringsvg" viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" fill="none" stroke="#ffffff22" stroke-width="6" stroke-linecap="round" stroke-dasharray="188 252"/><circle cx="45" cy="45" r="40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${1.884*p} 252" opacity="${p?1:0}"/></svg>`;
 const pct=v=>v<10?(+v.toFixed(1))+'%':Math.round(v)+'%';
@@ -987,7 +991,7 @@ $('#sm').style.display='none';toBot(start)}
 // ---------- выдачи: из ссылки и из grants.json (бот выкладывает его на сайт) ----------
 function applyGrants(list){save.got=save.got||[];let n=0;
 (list||[]).forEach(([id,t,v])=>{const num=Number(v);if(!id||save.got.includes(id))return;
-if(t=='b'&&num>0&&isFinite(num))save.bal=r2(save.bal+num);else if(t=='i'&&Number.isInteger(num)&&num>=0&&(num<10||(num>=12&&num<=17)||(num>=21&&num<=25)))save.inv.unshift(num);else return;
+if(t=='b'&&num>0&&isFinite(num))save.bal=r2(save.bal+num);else if(t=='i'&&Number.isInteger(num)&&num>=0&&(num<10||(num>=12&&num<=17)||(num>=21&&num<=26)))save.inv.unshift(num===14?13:num);else return;
 if(/^[ts]/.test(id))save.ops=[{dep:1,label:'Пополнение +'+num+' TON',date:new Date().toLocaleDateString('ru-RU')},...(save.ops||[])].slice(0,30);
 save.got.push(id);n++});
 if(n){store();toast(n>1?'Зачислено! Проверь баланс и инвентарь':'Зачислено!');if($('#profile').style.display=='block')profile()}}
@@ -1027,7 +1031,7 @@ setInterval(()=>{if($('#case').style.display=='block'&&C[cur][4]=='free'&&!$('#c
 #dogcard{width:44px;height:44px;display:grid;place-items:center}#dogcard img{width:46px;height:46px}.mines .dog{width:90%;height:90%;display:block;margin:auto}
 </style>
 <script>
-const card=(slug,sel,then)=>stillImg(slug).then(u=>{if(!u)return;if(then)then(u);const i=new Image();i.src=u;i.alt='';i.style.cssText='width:48px;height:48px';$(sel).replaceChildren(i)});
+const card=(slug,sel,then)=>stillImg(slug).then(u=>{if(!u)return;if(then)then(u);const i=new Image();i.src=u;i.alt='';i.style.cssText='width:48px;height:48px;transform:scale(1.45)';$(sel).replaceChildren(i)});
 card('resistancedog-16485','#dogcard',u=>dogUrl=u);
 card('iongem-549','#mergecard');
 card('spyagaric-23200','#craftcard');
@@ -1036,14 +1040,14 @@ feed();$('#swap').addEventListener('click',()=>feed());
 const isAdmin=new URLSearchParams(location.search).get('adm')=='1';
 function admin(){const el=$('#sm');el.style.display='flex';let tab='g',type='t';
 const names=[['t','💎 TON'],['s','⭐ Звёзды'],['g','🎁 Гифт'],['n','🖼 NFT']];
-const items=()=>(type=='g'?[0,1,2,3,4,5,6]:[7,8,9,12,13,14,15,16,17,23,24,25,21,22,26]).map(i=>`<option value="${i}">${P[i][0]} ${P[i][1]} · ${P[i][2]} TON</option>`).join('');
-const draw=()=>{const list=type=='g'||type=='n';
-el.innerHTML=`<div class="sheet"><h2 style="margin:0 0 8px">🛠 Админка</h2><div class="line"><button data-tab="g" class="${tab=='g'?'on':''}">Выдать</button><button data-tab="p" class="${tab=='p'?'on':''}">Промокод</button></div>
-<div class="line">${names.map(([k,n])=>`<button data-type="${k}" class="${type==k?'on':''}" style="font-size:11px">${n}</button>`).join('')}</div>
+const items=()=>(type=='g'?[0,1,2,3,4,5,6]:[7,8,9,12,13,15,16,17,23,24,25,21,22,26]).map(i=>`<option value="${i}">${P[i][0]} ${P[i][1]} · ${P[i][2]} TON</option>`).join('');
+const draw=()=>{if(tab=='r'){type='n'}const list=type=='g'||type=='n';
+el.innerHTML=`<div class="sheet"><h2 style="margin:0 0 8px">🛠 Админка</h2><div class="line"><button data-tab="g" class="${tab=='g'?'on':''}">Выдать</button><button data-tab="p" class="${tab=='p'?'on':''}">Промокод</button><button data-tab="r" class="${tab=='r'?'on':''}">🎲 Рандом</button></div>
+<div class="line" style="${tab=='r'?'display:none':''}">${names.map(([k,n])=>`<button data-type="${k}" class="${type==k?'on':''}" style="font-size:11px">${n}</button>`).join('')}</div>
 ${tab=='p'?'<input id="a_code" placeholder="Код (пусто = случайный)" maxlength="24">':''}
 ${list?`<select id="a_val" style="width:100%;padding:12px;border-radius:12px;background:#0f131b;color:#fff;border:0;font:inherit">${items()}</select>`:`<input id="a_val" type="number" inputmode="decimal" placeholder="Сколько ${type=='t'?'TON':'звёзд'}">`}
-${tab=='g'?'<input id="a_id" inputmode="numeric" placeholder="ID игрока (пусто = себе)"><label style="display:block;margin-top:10px"><input id="a_all" type="checkbox" style="width:auto;margin-right:8px">Выдать всем игрокам</label>':'<input id="a_uses" type="number" inputmode="numeric" placeholder="Сколько активаций">'}
-<button class="main" id="a_ok">${tab=='g'?'Выдать':'Создать промокод'}</button>
+${tab=='r'?'<p class="sub">Бот выберет случайного игрока. В чате нажмёшь «Выдать» или «Реролл».</p>':tab=='g'?'<input id="a_id" inputmode="numeric" placeholder="ID игрока (пусто = себе)"><label style="display:block;margin-top:10px"><input id="a_all" type="checkbox" style="width:auto;margin-right:8px">Выдать всем игрокам</label>':'<input id="a_uses" type="number" inputmode="numeric" placeholder="Сколько активаций">'}
+<button class="main" id="a_ok">${tab=='r'?'🎲 Выбрать игрока':tab=='g'?'Выдать':'Создать промокод'}</button>
 <div class="line"><button data-cmd="a_c">📢 Рассылка</button><button data-cmd="a_l">📤 Заявки</button><button data-cmd="a_s">📊 Стата</button></div>
 <p class="sub">Команду выполняет бот: откроется чат, нажми «Старт», если попросит.</p><button class="main" id="cl" style="background:#272f40">Закрыть</button></div>`;
 el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
@@ -1052,6 +1056,7 @@ el.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>toBot(b.dataset.cmd))
 $('#cl').onclick=()=>el.style.display='none';
 $('#a_ok').onclick=()=>{const raw=parseFloat(String($('#a_val').value).replace(',','.')),k=list?'i':type;
 const val=type=='t'?Math.round(raw*100):raw;if(!Number.isInteger(val)||val<0||(!list&&val<1))return toast('Проверь количество');
+if(tab=='r')return toBot(`a_r_${val}`);
 if(tab=='g'){const id=$('#a_id').value.trim();if(id&&!/^\d{4,15}$/.test(id))return toast('ID - только цифры');return toBot(`a_g_${k}_${val}_${$('#a_all').checked?'all':id||'me'}`)}
 const code=$('#a_code').value.trim().toUpperCase(),uses=+$('#a_uses').value;if(code&&!/^[A-Z0-9]{3,24}$/.test(code))return toast('Код: 3-24 латинских буквы и цифры');
 if(!Number.isInteger(uses)||uses<1)return toast('Укажи число активаций');toBot(`a_p_${code||'AUTO'}_${k}_${val}_${uses}`)}};
